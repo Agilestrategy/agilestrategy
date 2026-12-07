@@ -236,7 +236,7 @@ function vHow(){
   <a class="btn" style="text-align:center;text-decoration:none" href="/esafc-guide.pdf" target="_blank" rel="noopener">Open the printable guide (PDF)</a>`;
 }
 function vMgr(){
-  if(!S.pin) return `<div class="eyebrow">Manager</div><div class="card"><form onsubmit="pinIn(event)"><label>Manager PIN</label><input id="pin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" style="-webkit-text-security:disc;letter-spacing:.3em;text-align:center" placeholder="6 digits"><button class="btn" style="margin-top:12px">Unlock</button><div class="err">${esc(S.merr||"")}</div></form></div>`;
+  if(!S.pin) return `<div class="eyebrow">Manager</div><div class="card"><form onsubmit="pinIn(event)"><label>Manager PIN</label><input id="pin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" style="-webkit-text-security:disc;letter-spacing:.3em;text-align:center" placeholder="PIN"><button class="btn" style="margin-top:12px">Unlock</button><div class="err">${esc(S.merr||"")}</div></form></div>`;
   let h=`<div class="eyebrow">Scores</div>`;
   S.data.games.forEach(g=>{
     const e=S.edit[g.id]||(S.edit[g.id]={our:g.our??0,opp:g.opp??0,status:g.status});
