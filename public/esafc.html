@@ -73,7 +73,7 @@ main{max-width:640px;margin:0 auto;padding:16px}
 nav{position:fixed;bottom:0;left:0;right:0;background:var(--k);border-top:1px solid var(--g2);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
 nav button{flex:1;background:none;border:0;color:var(--g3);padding:10px 0 9px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
 nav button b{display:block;font-size:19px;line-height:1.2}
-nav button.on{color:var(--y)}
+nav button.on{color:var(--y)}nav button b{position:relative}.bdg{position:absolute;top:-4px;margin-left:-2px;background:var(--y);color:var(--k);border-radius:99px;font-size:10px;font-style:normal;font-weight:900;min-width:16px;height:16px;line-height:16px;padding:0 4px;display:inline-block}
 @media(max-width:360px){nav button{font-size:8.5px;letter-spacing:0}.top .t1{font-size:15px}}
 input,select{width:100%;background:var(--k);color:var(--w);border:1px solid #555;border-radius:8px;padding:11px;font-size:16px}
 input:focus,select:focus{outline:0;border-color:var(--y);box-shadow:0 0 0 3px rgba(255,212,0,.25)}
@@ -149,21 +149,36 @@ function scoreLine(g){
 }
 function statusChip(g){return g.status==="live"?`<span class="chip live">Live</span>`:g.status==="full_time"?`<span class="chip ft">Full time</span>`:`<span class="chip">${esc(g.stage||"Upcoming")}</span>`;}
 function resultWord(g){if(g.status!=="full_time")return"";return g.our>g.opp?"WIN":g.our<g.opp?"Loss":"Draw";}
+const started=g=>g.status!=="upcoming"||new Date(g.kickoff).getTime()<=Date.now();
+const canVote=g=>!g.revealed&&started(g);
+function voteBanner(){
+  const open=S.data.games.filter(canVote); if(!open.length) return "";
+  const todo=open.filter(g=>!g.my_vote);
+  return `<div class="card" style="border:2px solid var(--y)"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">&#11088; Vote for your MVP</b><span class="chip ${todo.length?"live":"ft"}">${todo.length?todo.length+" to do":"All done"}</span></div>
+  <div class="sub" style="color:#ddd;margin:4px 0 10px">One vote per game. Secret until the manager reveals it.</div>
+  ${open.map(g=>`<button class="btn ${g.my_vote?"ghost":""}" style="margin-top:8px;text-align:left;display:flex;justify-content:space-between;align-items:center" onclick="openVote(${g.id})"><span>v ${esc(g.opponent)}${g.status==="full_time"?" ("+g.our+" : "+g.opp+")":""}</span><span style="white-space:nowrap;margin-left:10px">${g.my_vote?"Voted &#10003; change":"VOTE NOW"}</span></button>`).join("")}</div>`;
+}
+function top16Banner(){
+  const gs=S.data.games,t16=gs.some(g=>/top 16/i.test(g.stage)); if(!t16) return "";
+  const pg=gs.filter(g=>/^pool/i.test(g.stage)&&g.status==="full_time"); if(!pg.length) return "";
+  const w=pg.filter(g=>g.our>g.opp).length,d=pg.filter(g=>g.our===g.opp).length,l=pg.length-w-d,f=pg.reduce((a,g)=>a+g.our,0),a=pg.reduce((x,g)=>x+g.opp,0);
+  return `<div class="card" style="background:#000;border:2px solid var(--y);text-align:center"><div style="font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--y)">POOL STAGE DONE</div><div style="font-size:26px;font-weight:900;margin:2px 0">INTO THE TOP 16 &#127881;</div><div class="sub" style="color:#ddd">Won ${w}, drew ${d}, lost ${l} | ${f} goals for, ${a} against</div></div>`;
+}
 function vGames(){
   const gs=S.data.games,now=Date.now();
   const next=gs.find(g=>g.status==="live")||gs.find(g=>g.status==="upcoming"&&new Date(g.kickoff).getTime()>now-36e5);
-  let h="";
+  let h=top16Banner();
   if(next){
     const live=next.status==="live";
-    h+=`<div class="hero"><div class="lbl">${live?"On now":"Next up"}</div><div class="vs">${next.first?"Eastern Suburbs v "+esc(next.opponent):esc(next.opponent)+" v Eastern Suburbs"}</div>
+    h+=`<div class="hero"><div class="lbl">${live?"On now":"Next up"}${next.stage?" | "+esc(next.stage):""}</div><div class="vs">${next.first?"Eastern Suburbs v "+esc(next.opponent):esc(next.opponent)+" v Eastern Suburbs"}</div>
     <div class="meta">${fmtDay(next.kickoff)} | ${fmtTime(next.kickoff)} | ${esc(next.field)}<br>Kit: ${esc(next.kit)} | Team base: site 16 (map on the Info tab)</div>${live?"":`<div class="count" id="count" data-t="${esc(next.kickoff)}"></div>`}</div>`;
   }
+  h+=voteBanner();
   h+=`<div class="eyebrow">All games</div>`;
   gs.forEach(g=>{
-    const canVote=g.status!=="upcoming"&&!g.revealed;
     h+=`<div class="card game"><div class="row"><div class="when">${fmtDay(g.kickoff)} | ${fmtTime(g.kickoff)} | ${esc(g.field)}</div>${statusChip(g)}</div>${scoreLine(g)}
     <div class="row"><div class="sub">${esc(g.code)} ${g.stage?"| "+esc(g.stage):""} ${resultWord(g)?"| <b style='color:#fff'>"+resultWord(g)+"</b>":""}</div><span class="chip ${/black/i.test(g.kit)?"kitB":"kitW"}">${esc(g.kit)} kit</span></div>
-    ${canVote?`<button class="btn" style="margin-top:12px" onclick="openVote(${g.id})">${g.my_vote?"Change my MVP vote":"Vote for MVP"}</button>`:""}
+    ${canVote(g)?`<button class="btn" style="margin-top:12px" onclick="openVote(${g.id})">${g.my_vote?"Change my MVP vote":"Vote for MVP"}</button>`:""}
     ${g.revealed?`<button class="btn ghost" style="margin-top:12px" onclick="go('mvp')">See the MVP result</button>`:""}</div>`;
   });
   h+=`<div class="sub" style="text-align:center;margin-top:14px">Knockout games appear here as soon as the manager adds them.<br>Times are New Zealand time.</div>`;
@@ -181,16 +196,16 @@ function tallyHtml(t){
 function vMvp(){
   if(S.voteGame){
     const g=S.data.games.find(x=>x.id===S.voteGame);
-    if(!g||g.revealed||g.status==="upcoming"){S.voteGame=null;return vMvp();}
+    if(!g||!canVote(g)){S.voteGame=null;return vMvp();}
     return `<div class="eyebrow">Your MVP v ${esc(g.opponent)}</div><div class="card"><div class="sub" style="margin-bottom:10px">Your vote is secret. Nobody sees any results until the manager reveals them. One vote per phone, and you can change it until then.</div>
     <div class="pick">${S.data.players.map(p=>`<button class="${g.my_vote===p.id?"on":""}" onclick="vote(${g.id},${p.id})">${esc(p.first)}<small>${p.no==null?"":"No. "+p.no+" "}${esc(p.last)}</small></button>`).join("")}</div>
     <button class="btn ghost" style="margin-top:12px" onclick="S.voteGame=null;render()">Done</button></div>`;
   }
-  let h=`<div class="eyebrow">Tournament MVP</div><div class="card">${S.data.overall_revealed?tallyHtml(S.data.overall):`<div class="win"><div class="big">Sealed</div><div class="sub">All votes across every game add up to the tournament MVP.<br>Revealed after our last game.</div></div>`}</div><div class="eyebrow">Game by game</div>`;
+  let h=voteBanner()+`<div class="eyebrow">Tournament MVP</div><div class="card">${S.data.overall_revealed?tallyHtml(S.data.overall):`<div class="win"><div class="big">Sealed</div><div class="sub">All votes across every game add up to the tournament MVP.<br>Revealed after our last game.</div></div>`}</div><div class="eyebrow">Game by game</div>`;
   S.data.games.forEach(g=>{
     h+=`<div class="card"><div class="row" style="display:flex;justify-content:space-between;align-items:center"><b>v ${esc(g.opponent)}</b><span class="sub">${fmtDay(g.kickoff)}</span></div>`;
     if(g.revealed) h+=tallyHtml(g.tally);
-    else if(g.status==="upcoming") h+=`<div class="sub" style="margin-top:6px">Voting opens at kick off.</div>`;
+    else if(!canVote(g)) h+=`<div class="sub" style="margin-top:6px">Voting opens at kick off.</div>`;
     else h+=`<div class="sub" style="margin:6px 0 10px">${g.vote_count} ${g.vote_count==1?"vote":"votes"} in. Results are hidden until the reveal.${g.my_vote?" You voted for <b style='color:#FFD400'>"+esc(pname(P(g.my_vote)))+"</b>.":""}</div><button class="btn" onclick="openVote(${g.id})">${g.my_vote?"Change my vote":"Vote now"}</button>`;
     h+=`</div>`;
   });
@@ -277,10 +292,10 @@ function vHow(){
   ${st(3,"Add it to your home screen","<b>iPhone:</b> tap Share, then Add to Home Screen.<br><b>Android:</b> tap the three dots, then Add to Home screen.<br>It then opens like an app with the club crest.")}
   <div class="eyebrow">On game day</div>
   ${st(4,"Check the Games tab","The yellow card shows the next game, the field, the kit colour and a countdown. Scores update by themselves about every 20 seconds while a game is on.")}
-  ${st(5,"Vote for your MVP","Voting opens at kick off. Tap <b>Vote for MVP</b> on the game, then tap one player. You can change your pick until the result is revealed. One vote per phone.")}
+  ${st(5,"Vote for your MVP","Voting opens at kick off. Tap the yellow <b>Vote for your MVP</b> box at the top of the Games tab, pick the game, then tap one player. You can change your pick until the result is revealed. One vote per phone.")}
   ${st(6,"Wait for the reveal","Nobody can see any votes, not even the manager, until the manager presses Reveal. Every vote from every game also counts toward the tournament MVP, revealed after our last game.")}
   <div class="eyebrow">Good to know</div><div class="card"><ul class="info"><li>White chip means white kit. Black chip means black kit. Bring both anyway</li><li>Knockout games appear as soon as the manager adds them</li><li>If the app and the official draw disagree, the official draw wins</li><li>The Tables tab shows the official standings for our pool and every other pool</li><li>Want a copy? The Info tab has Download and share for a spreadsheet or PDF</li><li>No signal? The last scores you saw stay on screen until you are back online</li></ul></div>
-  <div class="eyebrow">For the manager and helpers</div><div class="card"><ul class="info"><li>Open the <b>Manager</b> tab and enter the PIN</li><li>At kick off set the status to <b>Live</b>. This opens voting</li><li>Tap plus or minus for each goal, then <b>Save score</b></li><li>At the whistle set <b>Full time</b> and save</li><li>Press <b>Reveal MVP</b> when the team is together</li><li>Add knockout games and switch the kit colour from the same tab</li></ul></div>
+  <div class="eyebrow">For the manager and helpers</div><div class="card"><ul class="info"><li>Open the <b>Manager</b> tab and enter the PIN</li><li>MVP voting opens by itself at kick off time. Setting the status to <b>Live</b> shows the game as on now</li><li>Tap plus or minus for each goal, then <b>Save score</b></li><li>At the whistle set <b>Full time</b> and save</li><li>Press <b>Reveal MVP</b> when the team is together</li><li>Add knockout games and switch the kit colour from the same tab</li></ul></div>
   <a class="btn" style="text-align:center;text-decoration:none" href="/esafc-guide.pdf" target="_blank" rel="noopener">Open the printable guide (PDF)</a>`;
 }
 function vMgr(){
@@ -291,7 +306,7 @@ function vMgr(){
     h+=`<div class="card"><b>${esc(g.code)} v ${esc(g.opponent)}</b> <span class="sub">${fmtDay(g.kickoff)} ${fmtTime(g.kickoff)}</span>
     <div class="grid2" style="margin-top:10px"><div><label>Eastern Suburbs</label><div class="step"><button onclick="bump(${g.id},'our',-1)">&minus;</button><div class="v">${e.our}</div><button onclick="bump(${g.id},'our',1)">+</button></div></div>
     <div><label>${esc(g.opponent)}</label><div class="step"><button onclick="bump(${g.id},'opp',-1)">&minus;</button><div class="v">${e.opp}</div><button onclick="bump(${g.id},'opp',1)">+</button></div></div></div>
-    <label>Status</label><select onchange="S.edit[${g.id}].status=this.value"><option value="upcoming" ${e.status==="upcoming"?"selected":""}>Upcoming</option><option value="live" ${e.status==="live"?"selected":""}>Live (opens voting)</option><option value="full_time" ${e.status==="full_time"?"selected":""}>Full time</option></select>
+    <label>Status</label><select onchange="S.edit[${g.id}].status=this.value"><option value="upcoming" ${e.status==="upcoming"?"selected":""}>Upcoming</option><option value="live" ${e.status==="live"?"selected":""}>Live</option><option value="full_time" ${e.status==="full_time"?"selected":""}>Full time</option></select>
     <button class="btn" style="margin-top:12px" onclick="saveScore(${g.id})">Save score</button>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost sm" onclick="reveal(${g.id},${!g.revealed})">${g.revealed?"Hide MVP result":"Reveal MVP ("+g.vote_count+" votes)"}</button>
     <button class="btn ghost sm" onclick="kit(${g.id})">Switch to ${/black/i.test(g.kit)?"White":"Black"} kit</button>
@@ -328,7 +343,8 @@ function render(){
   if(!S.data){a.innerHTML=gate();return;}
   const views={games:vGames,tables:vTables,squad:vSquad,mvp:vMvp,info:vInfo,how:vHow,mgr:vMgr};
   const tabs=[["games","Games","&#9917;"],["tables","Tables","&#127942;"],["squad","Squad","&#128085;"],["mvp","MVP","&#11088;"],["info","Info","&#8505;"],["mgr","Manager","&#128274;"]];
-  a.innerHTML=header()+`<main>${views[S.tab]()}</main><nav>${tabs.map(t=>`<button class="${(S.tab===t[0]||(S.tab==="how"&&t[0]==="info"))?"on":""}" onclick="go('${t[0]}')"><b>${t[2]}</b>${t[1]}</button>`).join("")}</nav>`;
+  const todo=S.data.games.filter(g=>canVote(g)&&!g.my_vote).length;
+  a.innerHTML=header()+`<main>${views[S.tab]()}</main><nav>${tabs.map(t=>`<button class="${(S.tab===t[0]||(S.tab==="how"&&t[0]==="info"))?"on":""}" onclick="go('${t[0]}')"><b>${t[2]}${t[0]==="mvp"&&todo?`<i class="bdg">${todo}</i>`:""}</b>${t[1]}</button>`).join("")}</nav>`;
   tick();
 }
 setInterval(tick,1000);
