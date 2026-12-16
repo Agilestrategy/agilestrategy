@@ -116,6 +116,12 @@ table.mk th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spaci
 table.mk td{padding:5px 4px;border-bottom:1px solid var(--line-soft)}
 table.mk tr.on td{background:var(--gold-soft);font-weight:700}
 
+.rv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:4px}
+.rvbox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rvbox .lab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-deep)}
+.rvbox .big{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0}
+.rvbox .sub{font-size:12px;color:var(--grey)}
+.rvbox.neg .big{color:var(--warn)}.rvbox.pos .big{color:var(--ok)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
 .toast.show{opacity:1;transform:translateX(-50%)}
 
@@ -251,6 +257,39 @@ gmp-place-autocomplete{display:block;width:100%;color-scheme:light;--gmp-mat-col
       <div class="note">Mortgage repayment: <b id="mortMonthly">$0</b> a month, of which interest is about <b id="mortInterest">$0</b>.</div>
     </div>
 
+    <!-- 6 Rent vs cost -->
+    <div class="card" id="rentCard">
+      <div class="chead"><span class="chip">6</span><h2>Rent it out instead?</h2></div>
+      <div class="hint">What the property would earn as a rental, set against the same rates, insurance and mortgage from above. Compares keeping it with the cost of selling.</div>
+      <div class="row">
+        <div class="field"><label for="rent">Weekly rent</label><div class="money"><input id="rent" inputmode="decimal" value="800"/></div><div class="note">Check Tenancy Services market rent for the suburb.</div></div>
+        <div class="field"><label for="mgmt">Property management</label><div class="pct"><input id="mgmt" inputmode="decimal" value="8.0"/></div><div class="note">Of rent, plus GST. Set to 0 if self managed.</div></div>
+        <div class="field"><label for="vacancy">Vacancy (weeks a year)</label><input id="vacancy" inputmode="decimal" value="2"/></div>
+        <div class="field"><label for="letting">Letting fee (weeks of rent)</label><input id="letting" inputmode="decimal" value="1"/><div class="note">Plus GST, once a year on average.</div></div>
+        <div class="field"><label for="maint">Maintenance a year</label><div class="money"><input id="maint" inputmode="decimal" value="1,500"/></div><div class="note">Healthy Homes, repairs, smoke alarms.</div></div>
+        <div class="field"><label for="rentOther">Other landlord costs a year</label><div class="money"><input id="rentOther" inputmode="decimal" value="0"/></div><div class="note">Body corporate, lawns, water if landlord pays.</div></div>
+      </div>
+      <div class="rv">
+        <div class="rvbox"><div class="lab">Net rent after costs</div><div class="big" id="rvNet">$0</div><div class="sub">a week, before the mortgage</div></div>
+        <div class="rvbox"><div class="lab">After mortgage repayments</div><div class="big" id="rvAfter">$0</div><div class="sub">a week in or out of pocket</div></div>
+        <div class="rvbox"><div class="lab">Holding it empty to sell</div><div class="big" id="rvEmpty">$0</div><div class="sub">a week, from section 5</div></div>
+      </div>
+      <table class="ledger" style="margin-top:12px">
+        <tr><td>Gross rent (<span id="rvWeeks">50</span> weeks)</td><td id="rvGross">$0</td></tr>
+        <tr><td>Less property management incl. GST</td><td id="rvMgmt">$0</td></tr>
+        <tr><td>Less letting fee incl. GST</td><td id="rvLet">$0</td></tr>
+        <tr><td>Less rates, insurance and other running costs</td><td id="rvFixed">$0</td></tr>
+        <tr><td>Less maintenance and other landlord costs</td><td id="rvMaint">$0</td></tr>
+        <tr class="sum"><td>Net rent a year, before the mortgage</td><td id="rvNetYr">$0</td></tr>
+        <tr><td>Less mortgage repayments a year</td><td id="rvMortYr">$0</td></tr>
+        <tr class="sum"><td>Cash flow a year after the mortgage</td><td id="rvCashYr">$0</td></tr>
+        <tr class="sub"><td>Gross yield on the sale price</td><td id="rvYield">0%</td></tr>
+        <tr class="sub"><td>Years of net rent to match the cost of selling</td><td id="rvBreak">0</td></tr>
+      </table>
+      <div class="meter" style="border-style:solid"><div class="lab">The comparison</div><div class="sub" id="rvVerdict"></div></div>
+      <div class="note" style="margin-top:8px">Rent is taxable and mortgage interest is deductible on residential rentals; talk to the accountant before deciding. The bright line rules may also apply to a later sale.</div>
+    </div>
+
   </div>
 
   <!-- RESULTS -->
@@ -343,7 +382,7 @@ function fmtD(d){return d.toLocaleDateString("en-NZ",{day:"numeric",month:"short
 function pct(n){return (Math.round(n*10)/10).toFixed(1)+"%";}
 function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},2200);}
 function pretty(id){var e=$(id);var n=parseFloat(String(e.value||"").replace(/[^0-9.\-]/g,""));if(!isNaN(n)&&e.dataset.pretty!=="no"){e.value=n.toLocaleString("en-NZ");}}
-["price","netWant","marketing","fees","legal","other","commAdmin","t1upto","tAdmin","rates","ins","mort","otherDaily"].forEach(function(id){$(id).addEventListener("blur",function(){pretty(id);});});
+["price","netWant","marketing","fees","legal","other","commAdmin","t1upto","tAdmin","rates","ins","mort","otherDaily","rent","maint","rentOther"].forEach(function(id){$(id).addEventListener("blur",function(){pretty(id);});});
 
 /* ---------- commission ---------- */
 function commission(price){
@@ -415,7 +454,25 @@ function calc(){
   var start=$("date").value?new Date($("date").value+"T00:00:00"):new Date(); var sold=new Date(start.getTime()+h.days*864e5); var settle=new Date(sold.getTime()+h.weeks*7*864e5);
   $("tlStart").textContent=fmtD(start); $("tlSold").textContent=fmtD(sold); $("tlSettle").textContent=fmtD(settle); $("tlDays").textContent=Math.round(h.days)+" days"; $("tlWeeks").textContent=h.weeks+" weeks";
 
-  save(); window.__recc={price:price,r:r,h:h,f:f,cash:cash,totalCost:totalCost,mortOff:mortOff,start:start,sold:sold,settle:settle};
+  /* rent vs cost */
+  var g=num("gst")/100, rentW=num("rent"), weeksLet=Math.max(0,52-num("vacancy")), gross=rentW*weeksLet;
+  var mgmt=gross*num("mgmt")/100*(1+g), lett=rentW*num("letting")*(1+g);
+  var fixedYr=(h.ratesD+h.insD+h.otherD)*365, maintYr=num("maint")+num("rentOther");
+  var netYr=gross-mgmt-lett-fixedYr-maintYr, mortYr=h.monthly*12, cashYr=netYr-mortYr, emptyW=h.perDay*7;
+  var rv={netW:netYr/52,afterW:cashYr/52,emptyW:emptyW,gross:gross,mgmt:mgmt,lett:lett,fixedYr:fixedYr,maintYr:maintYr,netYr:netYr,mortYr:mortYr,cashYr:cashYr,
+          yieldPct:price?gross/price*100:0,breakYrs:netYr>0?totalCost/netYr:null,weeksLet:weeksLet};
+  $("rvNet").textContent=fmt(rv.netW); $("rvAfter").textContent=fmt(rv.afterW); $("rvEmpty").textContent="-"+fmt(emptyW);
+  $("rvAfter").parentNode.className="rvbox "+(rv.afterW<0?"neg":"pos"); $("rvNet").parentNode.className="rvbox "+(rv.netW<0?"neg":"pos"); $("rvEmpty").parentNode.className="rvbox neg";
+  $("rvWeeks").textContent=weeksLet; $("rvGross").textContent=fmt(gross); $("rvMgmt").textContent="-"+fmt(mgmt); $("rvLet").textContent="-"+fmt(lett);
+  $("rvFixed").textContent="-"+fmt(fixedYr); $("rvMaint").textContent="-"+fmt(maintYr); $("rvNetYr").textContent=fmt(netYr); $("rvMortYr").textContent="-"+fmt(mortYr);
+  $("rvCashYr").textContent=fmt(cashYr); $("rvCashYr").className=cashYr<0?"warn-txt":"ok-txt"; $("rvYield").textContent=pct(rv.yieldPct);
+  $("rvBreak").textContent=rv.breakYrs===null?"never (rent does not cover the costs)":(Math.round(rv.breakYrs*10)/10)+" years";
+  var v;
+  if(cashYr>=0){ v="Rented, the property pays its own way: about <b>"+fmt(rv.afterW)+" a week</b> left after the mortgage ("+fmt(cashYr)+" a year). Selling costs "+fmt(totalCost)+" once; keeping it earns that back in roughly "+(rv.breakYrs===null?"never":Math.round(rv.breakYrs*10)/10+" years")+" of net rent, and you keep the asset."; }
+  else { v="Rented, the property still costs about <b>"+fmt(-rv.afterW)+" a week</b> after the mortgage ("+fmt(-cashYr)+" a year), against <b>"+fmt(emptyW)+" a week</b> to hold it empty while it sells. Selling costs "+fmt(totalCost)+" once and stops the drain; keeping it depends on the growth you expect and whether the shortfall is affordable."; }
+  $("rvVerdict").innerHTML=v;
+
+  save(); window.__recc={price:price,r:r,h:h,f:f,cash:cash,totalCost:totalCost,mortOff:mortOff,start:start,sold:sold,settle:settle,rv:rv};
 }
 
 /* ---------- region and market ---------- */
@@ -487,6 +544,12 @@ function summaryText(){
   L.push("NET PROCEEDS: "+fmt(d.r.net)); L.push("Less mortgage repaid: "+fmt(d.mortOff)); L.push("CASH AFTER SETTLEMENT: "+fmt(d.cash));
   L.push(""); L.push("Timeline: listed "+fmtD(d.start)+", sold after "+Math.round(h.days)+" days ("+fmtD(d.sold)+"), settles "+h.weeks+" weeks later on "+fmtD(d.settle)+".");
   L.push("Market days to sell: REINZ median for "+state.region+" ("+MARKET.regions[state.region].asAt+").");
+  var rv=d.rv; L.push(""); L.push("RENT IT OUT INSTEAD?");
+  L.push("Weekly rent "+fmt(num("rent"))+" for "+rv.weeksLet+" weeks: gross "+fmt(rv.gross)+" a year, gross yield "+pct(rv.yieldPct));
+  L.push("Less management "+fmt(rv.mgmt)+", letting "+fmt(rv.lett)+", rates/insurance/running "+fmt(rv.fixedYr)+", maintenance and other "+fmt(rv.maintYr));
+  L.push("Net rent before the mortgage: "+fmt(rv.netYr)+" a year ("+fmt(rv.netW)+" a week)");
+  L.push("After mortgage repayments of "+fmt(rv.mortYr)+": "+fmt(rv.cashYr)+" a year ("+fmt(rv.afterW)+" a week), versus "+fmt(rv.emptyW)+" a week to hold it empty while selling");
+  L.push("Years of net rent to match the cost of selling: "+(rv.breakYrs===null?"never":Math.round(rv.breakYrs*10)/10));
   L.push(""); L.push("Indicative only. Newton Financial Solutions Limited trading as Agile Strategy, FA FSP496026, FAP FSP1004382. paul.newton@agilestrategy.co.nz, 021 888 975.");
   return L.join("\n");
 }
@@ -517,9 +580,9 @@ $("btnPdf").onclick=function(){
     doc.text(state.mode==="net"?"SALE PRICE YOU NEED":"NET IN YOUR HAND BEFORE THE MORTGAGE",22,y+7);
     doc.text("CASH AFTER SETTLEMENT",110,y+7); doc.text("TOTAL COST OF SELLING",155,y+7);
     doc.setTextColor(255,255,255); doc.setFontSize(18); doc.text(state.mode==="net"?fmt(d.price):fmt(d.r.net),22,y+18);
-    doc.setFontSize(13); doc.text(fmt(d.cash),110,y+18); doc.text(fmt(d.totalCost),155,y+18); y+=34;
+    doc.setFontSize(13); doc.text(fmt(d.cash),110,y+18); doc.text(fmt(d.totalCost),155,y+18); y+=32;
 
-    function row(a,b,bold,sub){ doc.setFontSize(sub?9:10); doc.setTextColor.apply(doc,sub?grey:ink); doc.setFont("helvetica",bold?"bold":"normal"); doc.text(a,sub?22:16,y); doc.text(b,194,y,{align:"right"}); if(!sub){doc.setDrawColor(236,236,236);doc.setLineWidth(.2);doc.line(16,y+1.8,194,y+1.8);} y+=6; }
+    function row(a,b,bold,sub){ doc.setFontSize(sub?9:10); doc.setTextColor.apply(doc,sub?grey:ink); doc.setFont("helvetica",bold?"bold":"normal"); doc.text(a,sub?22:16,y); doc.text(b,194,y,{align:"right"}); if(!sub){doc.setDrawColor(236,236,236);doc.setLineWidth(.2);doc.line(16,y+1.6,194,y+1.6);} y+=5.4; }
     doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.setTextColor(deep[0],deep[1],deep[2]); doc.text("WHERE THE MONEY GOES",16,y); y+=6;
     row("Sale price",fmt(d.price)); row("Commission incl. GST ("+fmt(d.r.comm.ex)+" plus GST)","-"+fmt(d.r.comm.incl)); row("Marketing and agency fees","-"+fmt(f.mkt)); row("Legal and other costs","-"+fmt(f.legal));
     row("Holding costs for "+h.total+" days at "+fmt(h.perDay)+" a day","-"+fmt(d.r.hold));
@@ -531,6 +594,14 @@ $("btnPdf").onclick=function(){
     doc.text("Listed "+fmtD(d.start)+"  >  sold after "+Math.round(h.days)+" days on "+fmtD(d.sold)+"  >  settles "+h.weeks+" weeks later on "+fmtD(d.settle)+".",16,y); y+=6;
     doc.text("Every week on the market costs "+fmt(h.perDay*7)+". Sell a week faster and keep it.",16,y); y+=10;
 
+    var rv=d.rv;
+    doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.setTextColor(deep[0],deep[1],deep[2]); doc.text("RENT IT OUT INSTEAD?",16,y); y+=6;
+    row("Gross rent, "+fmt(num("rent"))+" a week for "+rv.weeksLet+" weeks (gross yield "+pct(rv.yieldPct)+")",fmt(rv.gross));
+    row("Less management and letting fees incl. GST","-"+fmt(rv.mgmt+rv.lett)); row("Less rates, insurance and running costs","-"+fmt(rv.fixedYr)); row("Less maintenance and other landlord costs","-"+fmt(rv.maintYr));
+    row("Net rent a year before the mortgage ("+fmt(rv.netW)+" a week)",fmt(rv.netYr),true); row("Less mortgage repayments a year","-"+fmt(rv.mortYr));
+    row("Cash flow a year after the mortgage ("+fmt(rv.afterW)+" a week)",fmt(rv.cashYr),true);
+    doc.setFontSize(9); doc.setFont("helvetica","normal"); doc.setTextColor(ink[0],ink[1],ink[2]);
+    doc.text(doc.splitTextToSize("Holding it empty while it sells costs "+fmt(rv.emptyW)+" a week. Years of net rent to match the cost of selling: "+(rv.breakYrs===null?"never, the rent does not cover the costs":Math.round(rv.breakYrs*10)/10+" years")+". Rent is taxable and interest deductible; check with the accountant.",178),16,y); y+=12;
     doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.setTextColor(deep[0],deep[1],deep[2]); doc.text("THE ASSUMPTIONS",16,y); y+=6;
     doc.setFontSize(9); doc.setFont("helvetica","normal"); doc.setTextColor(ink[0],ink[1],ink[2]);
     var commTxt = state.comm==="flat" ? num("commRate")+"% of the sale price"+(num("commAdmin")?" plus "+fmt(num("commAdmin"))+" admin":"") : num("t1rate")+"% on the first "+fmt(num("t1upto"))+", "+num("t2rate")+"% on the balance, plus "+fmt(num("tAdmin"))+" admin";
