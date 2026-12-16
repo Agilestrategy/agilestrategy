@@ -1,0 +1,24 @@
+{
+  "source": "REINZ Monthly Property Report, median days to sell by region",
+  "updated": "2026-12-16",
+  "note": "Figures marked Nov 2026 are from the REINZ November 2026 release (published December 2026). Regions REINZ did not quote a figure for in that release carry the latest published figure with its month shown. Update this file monthly after the REINZ release (around the 14th).",
+  "regions": {
+    "New Zealand":            { "days": 43, "asAt": "Nov 2026" },
+    "Northland":              { "days": 66, "asAt": "Nov 2026" },
+    "Auckland":               { "days": 45, "asAt": "Nov 2026" },
+    "Waikato":                { "days": 42, "asAt": "Nov 2025" },
+    "Bay of Plenty":          { "days": 43, "asAt": "Nov 2025" },
+    "Gisborne":               { "days": 48, "asAt": "Nov 2026" },
+    "Hawke's Bay":            { "days": 46, "asAt": "Nov 2025" },
+    "Taranaki":               { "days": 34, "asAt": "Nov 2025" },
+    "Manawatu-Whanganui":     { "days": 36, "asAt": "Nov 2025" },
+    "Wellington":             { "days": 42, "asAt": "Nov 2026" },
+    "Tasman":                 { "days": 35, "asAt": "Oct 2026" },
+    "Nelson":                 { "days": 40, "asAt": "Nov 2025" },
+    "Marlborough":            { "days": 40, "asAt": "Nov 2025" },
+    "West Coast":             { "days": 47, "asAt": "Nov 2025" },
+    "Canterbury":             { "days": 37, "asAt": "Nov 2025" },
+    "Otago":                  { "days": 33, "asAt": "Nov 2025" },
+    "Southland":              { "days": 26, "asAt": "Nov 2026" }
+  }
+}

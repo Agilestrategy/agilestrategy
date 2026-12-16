@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Real estate cost calculator &middot; Agile Strategy</title>
+<meta name="description" content="What it really costs to sell a house in New Zealand: agent commission, marketing, legal, and the holding costs for every day between listing and settlement."/>
+<style>
+:root{--gold:#EDC52C;--gold-deep:#9a7a0c;--gold-soft:#FBF1CC;--ink:#1a1a1a;--line:#d8d8d8;--line-soft:#ececec;
+--grey:#5B6B7A;--muted:#6b6b6b;--faint:#9AA0A6;--white:#fff;--ok:#1E7B34;--warn:#B3261E;--paper:#fafaf7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+header.masthead{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;max-width:1080px;margin:0 auto;padding:26px 20px 18px;border-bottom:3px solid var(--gold);flex-wrap:wrap}
+header.masthead img{height:72px;width:auto;display:block}
+.hright{text-align:right}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+h1{font-size:clamp(24px,4vw,32px);font-weight:800;margin:3px 0;letter-spacing:-.015em}
+.sub{font-size:13.5px;color:var(--grey)}
+h2{font-size:17px;font-weight:800;margin:0;letter-spacing:-.01em}
+h3{font-size:14px;font-weight:800;margin:0 0 8px;letter-spacing:-.01em}
+
+.intro{background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;padding:14px 18px;margin:22px 0 10px;font-size:14px}
+.intro b{color:var(--gold-deep)}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start;margin-top:18px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.sticky{position:static!important}}
+.sticky{position:sticky;top:14px}
+
+.card{border:1px solid var(--line);border-radius:14px;background:var(--white);padding:18px 20px;margin-bottom:16px}
+.card .chead{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.chip{display:inline-grid;place-content:center;width:30px;height:30px;border-radius:8px;background:var(--gold);color:var(--ink);font-weight:800;font-size:14px;flex:none}
+.hint{font-size:12.5px;color:var(--grey);margin:-6px 0 12px 42px}
+
+label{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 14px;margin-bottom:12px}
+.row.tight{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{
+  width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff;color:var(--ink);transition:border-color .12s,box-shadow .12s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(237,197,44,.25)}
+input::placeholder{color:#b3b3b3}
+input[type=checkbox],input[type=radio]{accent-color:var(--gold-deep)}
+.money{position:relative}
+.money input{padding-left:28px!important}
+.money:before{content:"$";position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint);font-weight:700;font-size:14px;pointer-events:none}
+.pct{position:relative}
+.pct input{padding-right:30px!important}
+.pct:after{content:"%";position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--faint);font-weight:700;font-size:14px;pointer-events:none}
+.withsel{display:grid;grid-template-columns:1fr 112px;gap:6px}
+.note{font-size:12px;color:var(--grey);margin-top:4px}
+.note b{color:var(--gold-deep)}
+
+/* segmented toggle */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border:0;background:#fff;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--gold);color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}
+
+/* range */
+.range{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--gold-deep);height:30px}
+.rval{font-weight:800;font-size:15px;min-width:92px;text-align:right}
+
+/* results */
+.hero{background:var(--ink);color:#fff;border-radius:14px;padding:20px 20px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:var(--gold);opacity:.18}
+.hero .lab{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d8c67a}
+.hero .big{font-size:clamp(30px,5vw,40px);font-weight:800;letter-spacing:-.02em;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.hero .small{font-size:13px;color:#cfcfcf}
+.hero .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.hero .pair .lab{color:#9f9f9f}
+.hero .pair .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+
+.ledger{width:100%;border-collapse:collapse;font-size:14px}
+.ledger td{padding:7px 0;border-bottom:1px solid var(--line-soft);vertical-align:top}
+.ledger td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.ledger tr.sum td{border-top:2px solid var(--ink);border-bottom:0;font-weight:800;padding-top:10px}
+.ledger tr.sub td{color:var(--grey);font-size:13px}
+.ledger .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+
+.bar{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:10px 0 6px;background:var(--line-soft)}
+.bar span{display:block;height:100%;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--grey)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+.meter{background:var(--paper);border:1px dashed var(--gold);border-radius:12px;padding:12px 14px;margin-top:12px}
+.meter .lab{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep)}
+.meter .big{font-size:26px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.meter .sub{font-size:12.5px}
+.tick{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{opacity:.3}50%{opacity:1}100%{opacity:.3}}
+
+.timeline{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;margin:8px 0 2px;font-size:12.5px;color:var(--grey);text-align:center}
+.timeline .pt{font-weight:800;color:var(--ink);font-size:13px}
+.timeline .ln{height:4px;background:var(--gold);border-radius:2px;position:relative}
+.timeline .ln small{position:absolute;top:8px;left:0;right:0;text-align:center;white-space:nowrap}
+
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button.primary{font:inherit;font-weight:700;font-size:14px;padding:11px 16px;border:0;border-radius:9px;background:var(--gold);color:var(--ink);cursor:pointer;transition:transform .08s,filter .12s}
+button.ghost{font:inherit;font-weight:700;font-size:14px;padding:11px 16px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(1px)}
+button.ghost:hover{border-color:var(--gold);background:var(--gold-soft)}
+
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:6px 0 12px;background:var(--paper)}
+summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--gold-deep)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:20px;background:var(--gold-soft);color:var(--gold-deep);vertical-align:middle;margin-left:6px}
+.tag.ok{background:#E7F4EC;color:var(--ok)}
+.ok-txt{color:var(--ok);font-weight:700}
+.warn-txt{color:var(--warn);font-weight:700}
+
+table.mk{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.mk th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.mk td{padding:5px 4px;border-bottom:1px solid var(--line-soft)}
+table.mk tr.on td{background:var(--gold-soft);font-weight:700}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+footer{text-align:center;font-size:12px;color:var(--faint);margin-top:52px;line-height:1.9}
+footer a{color:var(--gold-deep);text-decoration:none}
+
+gmp-place-autocomplete{display:block;width:100%;--gmp-mat-color-surface:#fff;--gmp-mat-color-on-surface:#1a1a1a;--gmp-mat-color-primary:#9a7a0c}
+
+@media print{
+  body{font-size:12px}
+  header.masthead{padding:10px 0}
+  .intro,.btns,.hint,details,.seg,.noprint{display:none!important}
+  .grid{grid-template-columns:1fr 1fr;gap:14px}
+  .card{break-inside:avoid;padding:12px 14px}
+  .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar span,.chip,.meter{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  input,select{border:0;padding:2px 0;background:transparent}
+  .money:before,.pct:after{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <img src="https://images.squarespace-cdn.com/content/v1/5d252aa1d59d530001a100d8/1565819697507-84URCKUQE0ZC1UM9NBFO/agile-logo.png" alt="agile strategy"/>
+  <div class="hright">
+    <div class="eyebrow">Handy calculator</div>
+    <h1>What it really costs to sell</h1>
+    <div class="sub">Educating Empowering and Enabling &middot; commission, marketing, legal and every day of holding cost until settlement</div>
+  </div>
+</header>
+
+<div class="page">
+
+  <div class="intro">
+    <b>How to use it.</b> Fill in the property and the sale price (or the amount you want in your hand and we will work backwards to the price you need). The market days to sell for the region fill in automatically from REINZ once the address is in. Slide the settlement period, and watch the holding cost tick up for every day between listing and settlement. Download the summary when you are happy with it.
+  </div>
+
+  <div class="grid">
+  <div>
+
+    <!-- 1 Client and property -->
+    <div class="card">
+      <div class="chead"><span class="chip">1</span><h2>Client and property</h2></div>
+      <div class="row">
+        <div class="field"><label for="client">Client name</label><input id="client" placeholder="e.g. Oscar and Teuila"/></div>
+        <div class="field"><label for="date">Date</label><input id="date" type="date"/></div>
+        <div class="field full"><label for="addr">Property address</label><input id="addr" data-address placeholder="Start typing the address"/>
+          <div class="note" id="regionNote">Region: <b id="regionName">not set yet</b> <span id="regionTag"></span></div></div>
+      </div>
+    </div>
+
+    <!-- 2 Price -->
+    <div class="card">
+      <div class="chead"><span class="chip">2</span><h2>The price</h2></div>
+      <div class="hint">Start from the sale price and see what lands in your hand, or start from the net you want and see the price you need.</div>
+      <div class="seg noprint" style="margin-bottom:12px">
+        <button type="button" id="modeGross" class="on">Start from sale price</button>
+        <button type="button" id="modeNet">Start from net wanted</button>
+      </div>
+      <div class="row">
+        <div class="field" id="fGross"><label for="price">Expected sale price</label><div class="money"><input id="price" inputmode="decimal" value="1,000,000"/></div></div>
+        <div class="field" id="fNet" style="display:none"><label for="netWant">Net you want in hand (after all costs)</label><div class="money"><input id="netWant" inputmode="decimal" value="900,000"/></div><div class="note">Before repaying the mortgage.</div></div>
+        <div class="field"><label for="gst">GST rate</label><div class="pct"><input id="gst" inputmode="decimal" value="15"/></div></div>
+      </div>
+    </div>
+
+    <!-- 3 Selling costs -->
+    <div class="card">
+      <div class="chead"><span class="chip">3</span><h2>Selling costs</h2></div>
+      <div class="hint">Marketing and fees are entered including GST. Commission is entered as the agent quotes it, plus GST on top.</div>
+      <div class="row">
+        <div class="field"><label for="marketing">Marketing (incl. GST)</label><div class="money"><input id="marketing" inputmode="decimal" value="6,500"/></div><div class="note">Photos, video, listings, signboard, print.</div></div>
+        <div class="field"><label for="fees">Agency fees (incl. GST)</label><div class="money"><input id="fees" inputmode="decimal" value="0"/></div><div class="note">Auction fee, admin fee, anything fixed.</div></div>
+        <div class="field"><label for="legal">Legal and conveyancing</label><div class="money"><input id="legal" inputmode="decimal" value="2,500"/></div></div>
+        <div class="field"><label for="other">Other costs</label><div class="money"><input id="other" inputmode="decimal" value="0"/></div><div class="note">Staging, repairs, LIM, building report, moving.</div></div>
+      </div>
+      <h3 style="margin-top:6px">Commission <span class="tag">plus GST</span></h3>
+      <div class="seg noprint" style="margin-bottom:10px">
+        <button type="button" id="commFlat" class="on">Flat rate</button>
+        <button type="button" id="commTier">Tiered</button>
+      </div>
+      <div class="row tight" id="commFlatRow">
+        <div class="field"><label for="commRate">Rate on the sale price</label><div class="pct"><input id="commRate" inputmode="decimal" value="3.0"/></div></div>
+        <div class="field"><label for="commAdmin">Admin fee (excl. GST)</label><div class="money"><input id="commAdmin" inputmode="decimal" value="0"/></div></div>
+      </div>
+      <div class="row tight" id="commTierRow" style="display:none">
+        <div class="field"><label for="t1rate">Rate on the first</label><div class="pct"><input id="t1rate" inputmode="decimal" value="3.95"/></div></div>
+        <div class="field"><label for="t1upto">Up to</label><div class="money"><input id="t1upto" inputmode="decimal" value="400,000"/></div></div>
+        <div class="field"><label for="t2rate">Rate on the balance</label><div class="pct"><input id="t2rate" inputmode="decimal" value="2.0"/></div></div>
+        <div class="field"><label for="tAdmin">Admin fee (excl. GST)</label><div class="money"><input id="tAdmin" inputmode="decimal" value="500"/></div></div>
+      </div>
+      <div class="note">Commission on this price: <b id="commPreview">$0</b> plus GST <b id="commGstPreview">$0</b></div>
+    </div>
+
+    <!-- 4 Timeline -->
+    <div class="card">
+      <div class="chead"><span class="chip">4</span><h2>How long it takes</h2></div>
+      <div class="hint">Days on the market come from the REINZ median for the region. Then add the settlement period after the sale goes unconditional.</div>
+      <div class="row">
+        <div class="field"><label for="days">Days on the market</label><div class="range"><input id="days" type="range" min="7" max="150" step="1" value="43"/><span class="rval" id="daysVal">43 days</span></div>
+          <div class="note" id="daysNote">REINZ median for New Zealand, Nov 2026. Drag to override.</div></div>
+        <div class="field"><label for="weeks">Settlement period</label><div class="range"><input id="weeks" type="range" min="1" max="16" step="0.5" value="5"/><span class="rval" id="weeksVal">5 weeks</span></div>
+          <div class="note">Usually 4 to 6 weeks. Slide for a longer or shorter settlement.</div></div>
+      </div>
+      <div class="timeline">
+        <div><div class="pt">Listed</div><div id="tlStart">today</div></div>
+        <div class="ln" style="width:70px"><small id="tlDays">43 days</small></div>
+        <div><div class="pt">Sold</div><div id="tlSold"></div></div>
+        <div class="ln" style="width:70px"><small id="tlWeeks">5 weeks</small></div>
+        <div><div class="pt">Settles</div><div id="tlSettle"></div></div>
+      </div>
+      <div class="note" style="margin-top:22px">Total holding period: <b id="totalDays">78 days</b></div>
+      <details class="noprint"><summary>Market days to sell by region (REINZ medians)</summary>
+        <div class="note" id="mkSource"></div>
+        <table class="mk" id="mkTable"><thead><tr><th>Region</th><th>Median days</th><th>As at</th><th></th></tr></thead><tbody></tbody></table>
+      </details>
+    </div>
+
+    <!-- 5 Holding costs -->
+    <div class="card">
+      <div class="chead"><span class="chip">5</span><h2>Holding costs while you wait</h2></div>
+      <div class="hint">Everything here is turned into a cost per day and charged for every day from listing to settlement.</div>
+      <div class="row">
+        <div class="field"><label for="rates">Council rates</label><div class="withsel"><div class="money"><input id="rates" inputmode="decimal" value="3,600"/></div><select id="ratesPer"><option value="365">a year</option><option value="91.25">a quarter</option><option value="30.4167">a month</option><option value="7">a week</option></select></div></div>
+        <div class="field"><label for="ins">Insurance</label><div class="withsel"><div class="money"><input id="ins" inputmode="decimal" value="2,400"/></div><select id="insPer"><option value="365">a year</option><option value="30.4167">a month</option><option value="14">a fortnight</option><option value="7">a week</option></select></div></div>
+        <div class="field"><label for="mort">Mortgage balance</label><div class="money"><input id="mort" inputmode="decimal" value="500,000"/></div></div>
+        <div class="field"><label for="rate">Interest rate</label><div class="pct"><input id="rate" inputmode="decimal" value="5.5"/></div></div>
+        <div class="field"><label for="term">Loan term (years)</label><input id="term" inputmode="numeric" value="25"/></div>
+        <div class="field"><label for="mortType">Repayment type</label><select id="mortType"><option value="pi">Principal and interest</option><option value="io">Interest only</option></select></div>
+        <div class="field"><label for="otherDaily">Other running costs</label><div class="withsel"><div class="money"><input id="otherDaily" inputmode="decimal" value="0"/></div><select id="otherPer"><option value="30.4167">a month</option><option value="7">a week</option><option value="365">a year</option></select></div><div class="note">Body corporate, lawns, water, power if empty.</div></div>
+      </div>
+      <div class="note">Mortgage repayment: <b id="mortMonthly">$0</b> a month, of which interest is about <b id="mortInterest">$0</b>.</div>
+    </div>
+
+  </div>
+
+  <!-- RESULTS -->
+  <div class="sticky">
+    <div class="hero" id="hero">
+      <div class="lab" id="heroLab">Net in your hand before the mortgage</div>
+      <div class="big" id="heroBig">$0</div>
+      <div class="small" id="heroSmall"></div>
+      <div class="pair">
+        <div><div class="lab">After repaying the mortgage</div><div class="v" id="heroAfter">$0</div></div>
+        <div><div class="lab">Total cost of selling</div><div class="v" id="heroCost">$0</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chead"><h2>Where the money goes</h2></div>
+      <div class="bar" id="costBar"></div>
+      <div class="legend" id="legend"></div>
+      <table class="ledger" style="margin-top:12px">
+        <tr><td>Sale price</td><td id="lPrice">$0</td></tr>
+        <tr><td><span class="sw" style="background:#9a7a0c"></span>Commission incl. GST</td><td id="lComm">$0</td></tr>
+        <tr><td><span class="sw" style="background:#EDC52C"></span>Marketing and agency fees</td><td id="lMkt">$0</td></tr>
+        <tr><td><span class="sw" style="background:#5B6B7A"></span>Legal and other costs</td><td id="lLegal">$0</td></tr>
+        <tr><td><span class="sw" style="background:#B3261E"></span>Holding costs for <span id="lDays">0</span> days</td><td id="lHold">$0</td></tr>
+        <tr class="sub"><td style="padding-left:18px">Rates</td><td id="lHoldRates">$0</td></tr>
+        <tr class="sub"><td style="padding-left:18px">Insurance</td><td id="lHoldIns">$0</td></tr>
+        <tr class="sub"><td style="padding-left:18px">Mortgage</td><td id="lHoldMort">$0</td></tr>
+        <tr class="sub"><td style="padding-left:18px">Other running costs</td><td id="lHoldOther">$0</td></tr>
+        <tr class="sum"><td>Net proceeds</td><td id="lNet">$0</td></tr>
+        <tr><td>Less mortgage repaid</td><td id="lMortOff">$0</td></tr>
+        <tr class="sum"><td>Cash after settlement</td><td id="lCash">$0</td></tr>
+      </table>
+
+      <div class="meter">
+        <div class="lab"><span class="tick"></span>Holding cost ticker</div>
+        <div class="big" id="perDay">$0 a day</div>
+        <div class="sub">That is <b id="perWeek">$0</b> a week. Every extra week on the market costs <b id="perWeek2">$0</b>; sell a week faster and keep it.</div>
+      </div>
+
+      <div class="note" style="margin-top:10px">Costs as a share of the sale price: <b id="pctCost">0%</b>. Commission alone: <b id="pctComm">0%</b>.</div>
+
+      <div class="btns">
+        <button type="button" class="primary" id="btnPdf">Download PDF</button>
+        <button type="button" class="ghost" id="btnPrint">Print</button>
+        <button type="button" class="ghost" id="btnCopy">Copy summary</button>
+        <button type="button" class="ghost" id="btnReset">Start again</button>
+      </div>
+      <div class="note noprint" style="margin-top:8px">Saves on this device as you type. Nothing is sent anywhere.</div>
+    </div>
+  </div>
+  </div>
+
+  <footer>
+    Figures are indicative only and depend on the actual agency agreement, the sale and the timing. Market days to sell are REINZ regional medians.<br/>
+    Newton Financial Solutions Limited trading as Agile Strategy &middot; FA FSP496026 &middot; FAP FSP1004382<br/>
+    <a href="https://www.agilestrategy.co.nz">www.agilestrategy.co.nz</a> &middot; paul.newton@agilestrategy.co.nz &middot; 021 888 975
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+var GOOGLE_MAPS_KEY = "AIzaSyAxZL3xUQN7MSWWfaxApFcWShWxmbWRta4";
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var KEY="agile-recc-v1";
+var LOGO="https://images.squarespace-cdn.com/content/v1/5d252aa1d59d530001a100d8/1565819697507-84URCKUQE0ZC1UM9NBFO/agile-logo.png";
+
+/* ---------- market data (embedded fallback, refreshed from /market-days.json) ---------- */
+var MARKET={source:"REINZ Monthly Property Report, median days to sell by region",updated:"2026-12-16",regions:{
+ "New Zealand":{days:43,asAt:"Nov 2026"},"Northland":{days:66,asAt:"Nov 2026"},"Auckland":{days:45,asAt:"Nov 2026"},
+ "Waikato":{days:42,asAt:"Nov 2025"},"Bay of Plenty":{days:43,asAt:"Nov 2025"},"Gisborne":{days:48,asAt:"Nov 2026"},
+ "Hawke's Bay":{days:46,asAt:"Nov 2025"},"Taranaki":{days:34,asAt:"Nov 2025"},"Manawatu-Whanganui":{days:36,asAt:"Nov 2025"},
+ "Wellington":{days:42,asAt:"Nov 2026"},"Tasman":{days:35,asAt:"Oct 2026"},"Nelson":{days:40,asAt:"Nov 2025"},
+ "Marlborough":{days:40,asAt:"Nov 2025"},"West Coast":{days:47,asAt:"Nov 2025"},"Canterbury":{days:37,asAt:"Nov 2025"},
+ "Otago":{days:33,asAt:"Nov 2025"},"Southland":{days:26,asAt:"Nov 2026"}}};
+/* Google region names to REINZ regions */
+var REGION_MAP={"Northland":"Northland","Auckland":"Auckland","Waikato":"Waikato","Bay of Plenty":"Bay of Plenty","Gisborne":"Gisborne",
+ "Hawke's Bay":"Hawke's Bay","Hawkes Bay":"Hawke's Bay","Taranaki":"Taranaki","Manawatu-Wanganui":"Manawatu-Whanganui","Manawatū-Whanganui":"Manawatu-Whanganui",
+ "Manawatu-Whanganui":"Manawatu-Whanganui","Wellington":"Wellington","Tasman":"Tasman","Nelson":"Nelson","Marlborough":"Marlborough",
+ "West Coast":"West Coast","Canterbury":"Canterbury","Otago":"Otago","Southland":"Southland"};
+
+var state={mode:"gross",comm:"flat",region:"New Zealand",daysManual:false};
+
+/* ---------- helpers ---------- */
+function num(id){var e=$(id);var n=parseFloat(String(e.value||"").replace(/[^0-9.\-]/g,""));return isNaN(n)?0:n;}
+function fmt(n){n=Math.round(n||0);var s=Math.abs(n).toLocaleString("en-NZ");return (n<0?"-$":"$")+s;}
+function fmtD(d){return d.toLocaleDateString("en-NZ",{day:"numeric",month:"short",year:"numeric"});}
+function pct(n){return (Math.round(n*10)/10).toFixed(1)+"%";}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},2200);}
+function pretty(id){var e=$(id);var n=parseFloat(String(e.value||"").replace(/[^0-9.\-]/g,""));if(!isNaN(n)&&e.dataset.pretty!=="no"){e.value=n.toLocaleString("en-NZ");}}
+["price","netWant","marketing","fees","legal","other","commAdmin","t1upto","tAdmin","rates","ins","mort","otherDaily"].forEach(function(id){$(id).addEventListener("blur",function(){pretty(id);});});
+
+/* ---------- commission ---------- */
+function commission(price){
+  var g=num("gst")/100, ex;
+  if(state.comm==="flat"){ ex=price*num("commRate")/100+num("commAdmin"); }
+  else{ var cap=num("t1upto"); var a=Math.min(price,cap)*num("t1rate")/100; var b=Math.max(0,price-cap)*num("t2rate")/100; ex=a+b+num("tAdmin"); }
+  return {ex:ex,gst:ex*g,incl:ex*(1+g)};
+}
+
+/* ---------- holding ---------- */
+function holding(){
+  var days=parseFloat($("days").value), weeks=parseFloat($("weeks").value), total=Math.round(days+weeks*7);
+  var ratesD=num("rates")/parseFloat($("ratesPer").value);
+  var insD=num("ins")/parseFloat($("insPer").value);
+  var otherD=num("otherDaily")/parseFloat($("otherPer").value);
+  var P=num("mort"), r=num("rate")/100/12, n=Math.max(1,num("term"))*12, monthly=0, interest=P*num("rate")/100/12;
+  if(P>0){ if($("mortType").value==="io"||r===0){ monthly=(r===0&&$("mortType").value!=="io")?P/n:interest; } else { monthly=P*r/(1-Math.pow(1+r,-n)); } }
+  var mortD=monthly*12/365;
+  return {days:days,weeks:weeks,total:total,ratesD:ratesD,insD:insD,otherD:otherD,mortD:mortD,monthly:monthly,interest:interest,
+          perDay:ratesD+insD+otherD+mortD};
+}
+
+/* ---------- core calc ---------- */
+function fixedCosts(){ return {mkt:num("marketing")+num("fees"),legal:num("legal")+num("other")}; }
+function netFor(price,h,f){ var c=commission(price); var hold=h.perDay*h.total; return {price:price,comm:c,hold:hold,net:price-c.incl-f.mkt-f.legal-hold}; }
+function priceForNet(target,h,f){
+  var lo=0,hi=Math.max(target*3,1000000),i; // bisection, commission is monotonic in price
+  for(i=0;i<60;i++){ var mid=(lo+hi)/2; if(netFor(mid,h,f).net<target) lo=mid; else hi=mid; }
+  return Math.ceil(hi/1000)*1000;
+}
+
+function calc(){
+  var h=holding(), f=fixedCosts(), price, r;
+  if(state.mode==="gross"){ price=num("price"); }
+  else { price=priceForNet(num("netWant"),h,f); }
+  r=netFor(price,h,f);
+  var mortOff=num("mort"), cash=r.net-mortOff, totalCost=r.comm.incl+f.mkt+f.legal+r.hold;
+
+  /* hero */
+  if(state.mode==="gross"){ $("heroLab").textContent="Net in your hand before the mortgage"; $("heroBig").textContent=fmt(r.net);
+    $("heroSmall").textContent="From a sale at "+fmt(price)+" after "+fmt(totalCost)+" of costs over "+h.total+" days."; }
+  else { $("heroLab").textContent="Sale price you need"; $("heroBig").textContent=fmt(price);
+    $("heroSmall").textContent="To clear "+fmt(num("netWant"))+" after "+fmt(totalCost)+" of costs over "+h.total+" days."; }
+  $("heroAfter").textContent=fmt(cash); $("heroCost").textContent=fmt(totalCost);
+  $("hero").style.background = cash<0 ? "#5a1a14" : "#1a1a1a";
+
+  /* ledger */
+  $("lPrice").textContent=fmt(price); $("lComm").textContent="-"+fmt(r.comm.incl); $("lMkt").textContent="-"+fmt(f.mkt);
+  $("lLegal").textContent="-"+fmt(f.legal); $("lDays").textContent=h.total; $("lHold").textContent="-"+fmt(r.hold);
+  $("lHoldRates").textContent=fmt(h.ratesD*h.total); $("lHoldIns").textContent=fmt(h.insD*h.total);
+  $("lHoldMort").textContent=fmt(h.mortD*h.total); $("lHoldOther").textContent=fmt(h.otherD*h.total);
+  $("lNet").textContent=fmt(r.net); $("lMortOff").textContent="-"+fmt(mortOff); $("lCash").textContent=fmt(cash);
+  $("lCash").className = cash<0?"warn-txt":"";
+
+  /* bar */
+  var parts=[["#9a7a0c",r.comm.incl,"Commission"],["#EDC52C",f.mkt,"Marketing and fees"],["#5B6B7A",f.legal,"Legal and other"],["#B3261E",r.hold,"Holding"]];
+  var bar=$("costBar"), lg=$("legend"); bar.innerHTML=""; lg.innerHTML="";
+  parts.forEach(function(p){ var s=document.createElement("span"); s.style.background=p[0]; s.style.width=(totalCost?p[1]/totalCost*100:0)+"%"; s.title=p[2]+" "+fmt(p[1]); bar.appendChild(s);
+    var l=document.createElement("span"); l.innerHTML='<i style="background:'+p[0]+'"></i>'+p[2]+" "+(totalCost?pct(p[1]/totalCost*100):"0%"); lg.appendChild(l); });
+
+  /* meter */
+  $("perDay").textContent=fmt(h.perDay)+" a day"; $("perWeek").textContent=fmt(h.perDay*7); $("perWeek2").textContent=fmt(h.perDay*7);
+  $("pctCost").textContent=price?pct(totalCost/price*100):"0%"; $("pctComm").textContent=price?pct(r.comm.incl/price*100):"0%";
+  $("commPreview").textContent=fmt(r.comm.ex); $("commGstPreview").textContent=fmt(r.comm.gst);
+  $("mortMonthly").textContent=fmt(h.monthly); $("mortInterest").textContent=fmt(h.interest);
+
+  /* timeline */
+  $("daysVal").textContent=Math.round(h.days)+" days"; $("weeksVal").textContent=h.weeks+" weeks"; $("totalDays").textContent=h.total+" days";
+  var start=$("date").value?new Date($("date").value+"T00:00:00"):new Date(); var sold=new Date(start.getTime()+h.days*864e5); var settle=new Date(sold.getTime()+h.weeks*7*864e5);
+  $("tlStart").textContent=fmtD(start); $("tlSold").textContent=fmtD(sold); $("tlSettle").textContent=fmtD(settle); $("tlDays").textContent=Math.round(h.days)+" days"; $("tlWeeks").textContent=h.weeks+" weeks";
+
+  save(); window.__recc={price:price,r:r,h:h,f:f,cash:cash,totalCost:totalCost,mortOff:mortOff,start:start,sold:sold,settle:settle};
+}
+
+/* ---------- region and market ---------- */
+function setRegion(name,fromAddress){
+  if(!MARKET.regions[name]) name="New Zealand";
+  state.region=name; var m=MARKET.regions[name];
+  $("regionName").textContent=name; $("regionTag").innerHTML=fromAddress?'<span class="tag ok">from the address</span>':'';
+  if(!state.daysManual){ $("days").value=m.days; }
+  $("daysNote").innerHTML="REINZ median for <b>"+name+"</b>, "+m.asAt+": "+m.days+" days."+(state.daysManual?" You have overridden this; <a href='#' id='useMarket'>use the market figure</a>.":" Drag to override.");
+  var u=$("useMarket"); if(u){u.addEventListener("click",function(e){e.preventDefault();state.daysManual=false;setRegion(state.region,fromAddress);calc();});}
+  renderMarket(); calc();
+}
+function renderMarket(){
+  var tb=$("mkTable").querySelector("tbody"); tb.innerHTML="";
+  Object.keys(MARKET.regions).forEach(function(k){ var m=MARKET.regions[k]; var tr=document.createElement("tr"); if(k===state.region) tr.className="on";
+    tr.innerHTML="<td>"+k+"</td><td>"+m.days+"</td><td>"+m.asAt+"</td><td><a href='#' data-r='"+k+"'>use</a></td>"; tb.appendChild(tr); });
+  $("mkSource").textContent=MARKET.source+". Table updated "+MARKET.updated+".";
+  tb.querySelectorAll("a[data-r]").forEach(function(a){ a.addEventListener("click",function(e){ e.preventDefault(); state.daysManual=false; setRegion(a.dataset.r,false); }); });
+}
+fetch("/market-days.json",{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).then(function(j){ if(j&&j.regions){ MARKET=j; setRegion(state.region,false); } }).catch(function(){});
+
+/* Google Places (same pattern as the mandate form) */
+window.__initAgilePlaces=function(){
+  google.maps.importLibrary("places").then(function(lib){
+    var PACE=lib.PlaceAutocompleteElement; if(!PACE) return; var inp=$("addr"); if(inp.dataset.paceOn) return; inp.dataset.paceOn="1";
+    try{
+      var pace=new PACE({includedRegionCodes:["nz"]}); pace.style.width="100%";
+      if(!inp.value){ inp.style.display="none"; } else { pace.style.marginTop="6px"; }
+      inp.parentNode.insertBefore(pace, inp.nextSibling);
+      pace.addEventListener("gmp-select",function(ev){
+        try{ var place=ev.placePrediction.toPlace();
+          place.fetchFields({fields:["formattedAddress","addressComponents"]}).then(function(){
+            inp.value=place.formattedAddress||""; var comps=place.addressComponents||[], reg=null;
+            comps.forEach(function(c){ var t=c.types||[]; if(t.indexOf("administrative_area_level_1")>-1) reg=c.longText||c.long_name; });
+            if(reg&&REGION_MAP[reg]){ state.daysManual=false; setRegion(REGION_MAP[reg],true); toast("Region set to "+REGION_MAP[reg]+" from the address"); }
+            else { setRegion("New Zealand",false); }
+            save();
+          }); }catch(e){} });
+    }catch(e){}
+  }).catch(function(){});
+};
+function loadGoogle(){ var s=document.createElement("script"); s.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(GOOGLE_MAPS_KEY)+"&v=weekly&libraries=places&loading=async&callback=__initAgilePlaces"; s.async=true; document.head.appendChild(s); }
+if(GOOGLE_MAPS_KEY&&location.protocol!=="file:") loadGoogle();
+
+/* ---------- mode toggles ---------- */
+function setMode(m){ state.mode=m; $("modeGross").classList.toggle("on",m==="gross"); $("modeNet").classList.toggle("on",m==="net"); $("fGross").style.display=m==="gross"?"":"none"; $("fNet").style.display=m==="net"?"":"none"; calc(); }
+function setComm(m){ state.comm=m; $("commFlat").classList.toggle("on",m==="flat"); $("commTier").classList.toggle("on",m==="tier"); $("commFlatRow").style.display=m==="flat"?"":"none"; $("commTierRow").style.display=m==="tier"?"":"none"; calc(); }
+$("modeGross").onclick=function(){setMode("gross");}; $("modeNet").onclick=function(){setMode("net");};
+$("commFlat").onclick=function(){setComm("flat");}; $("commTier").onclick=function(){setComm("tier");};
+$("days").addEventListener("input",function(){ state.daysManual=true; var m=MARKET.regions[state.region]; $("daysNote").innerHTML="Overridden. REINZ median for <b>"+state.region+"</b> is "+m.days+" days ("+m.asAt+"). <a href='#' id='useMarket'>Use the market figure</a>."; $("useMarket").onclick=function(e){e.preventDefault();state.daysManual=false;setRegion(state.region,false);}; calc(); });
+document.querySelectorAll("input,select").forEach(function(el){ if(el.id!=="days") el.addEventListener("input",calc); el.addEventListener("change",calc); });
+
+/* ---------- persistence ---------- */
+function save(){ try{ var o={state:state,v:{}}; document.querySelectorAll("input,select").forEach(function(el){ if(el.id) o.v[el.id]=el.value; }); localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+function load(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||"null"); if(!o) return false; Object.keys(o.v||{}).forEach(function(id){ if($(id)) $(id).value=o.v[id]; }); state=o.state||state; return true; }catch(e){ return false; } }
+$("btnReset").onclick=function(){ if(confirm("Clear everything and start again?")){ try{localStorage.removeItem(KEY);}catch(e){} location.reload(); } };
+
+/* ---------- summary text ---------- */
+function summaryText(){
+  var d=window.__recc, h=d.h, f=d.f, L=[];
+  L.push("WHAT IT REALLY COSTS TO SELL");
+  L.push("Client: "+($("client").value||"")); L.push("Property: "+($("addr").value||"")); L.push("Prepared: "+fmtD(new Date())+" by Agile Strategy");
+  L.push(""); L.push((state.mode==="net"?"Sale price needed: ":"Expected sale price: ")+fmt(d.price));
+  L.push("Commission incl. GST: "+fmt(d.r.comm.incl)+" ("+fmt(d.r.comm.ex)+" plus GST "+fmt(d.r.comm.gst)+")");
+  L.push("Marketing and agency fees: "+fmt(f.mkt)); L.push("Legal and other costs: "+fmt(f.legal));
+  L.push("Holding costs for "+h.total+" days at "+fmt(h.perDay)+" a day: "+fmt(d.r.hold));
+  L.push("   Rates "+fmt(h.ratesD*h.total)+", insurance "+fmt(h.insD*h.total)+", mortgage "+fmt(h.mortD*h.total)+", other "+fmt(h.otherD*h.total));
+  L.push("Total cost of selling: "+fmt(d.totalCost)+" ("+pct(d.price?d.totalCost/d.price*100:0)+" of the price)");
+  L.push("NET PROCEEDS: "+fmt(d.r.net)); L.push("Less mortgage repaid: "+fmt(d.mortOff)); L.push("CASH AFTER SETTLEMENT: "+fmt(d.cash));
+  L.push(""); L.push("Timeline: listed "+fmtD(d.start)+", sold after "+Math.round(h.days)+" days ("+fmtD(d.sold)+"), settles "+h.weeks+" weeks later on "+fmtD(d.settle)+".");
+  L.push("Market days to sell: REINZ median for "+state.region+" ("+MARKET.regions[state.region].asAt+").");
+  L.push(""); L.push("Indicative only. Newton Financial Solutions Limited trading as Agile Strategy, FA FSP496026, FAP FSP1004382. paul.newton@agilestrategy.co.nz, 021 888 975.");
+  return L.join("\n");
+}
+$("btnCopy").onclick=function(){ var t=summaryText(); if(navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){toast("Summary copied");}); } else { prompt("Copy this:",t); } };
+$("btnPrint").onclick=function(){ window.print(); };
+
+/* ---------- PDF ---------- */
+function loadImg(src){ return new Promise(function(res){ var im=new Image(); im.crossOrigin="anonymous"; im.onload=function(){res(im);}; im.onerror=function(){res(null);}; im.src=src; }); }
+$("btnPdf").onclick=function(){
+  if(!window.jspdf){ toast("PDF library still loading, try again in a moment"); return; }
+  var d=window.__recc, h=d.h, f=d.f; var J=window.jspdf.jsPDF; var doc=new J({unit:"mm",format:"a4"});
+  var gold=[237,197,44], deep=[154,122,12], ink=[26,26,26], grey=[91,107,122];
+  loadImg(LOGO).then(function(im){
+    var y=16;
+    if(im){ try{ var c=document.createElement("canvas"); c.width=im.naturalWidth; c.height=im.naturalHeight; c.getContext("2d").drawImage(im,0,0); var ratio=im.naturalWidth/im.naturalHeight; doc.addImage(c.toDataURL("image/png"),"PNG",16,10,18*ratio,18); }catch(e){} }
+    doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(grey[0],grey[1],grey[2]); doc.text("HANDY CALCULATOR",194,14,{align:"right"});
+    doc.setFontSize(17); doc.setTextColor(ink[0],ink[1],ink[2]); doc.text("What it really costs to sell",194,21,{align:"right"});
+    doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(grey[0],grey[1],grey[2]); doc.text("Prepared "+fmtD(new Date())+" by Agile Strategy",194,26,{align:"right"});
+    doc.setDrawColor(gold[0],gold[1],gold[2]); doc.setLineWidth(1); doc.line(16,32,194,32);
+    y=41; doc.setFontSize(10); doc.setTextColor(ink[0],ink[1],ink[2]);
+    doc.setFont("helvetica","bold"); doc.text("Client",16,y); doc.setFont("helvetica","normal"); doc.text($("client").value||"",40,y); y+=6;
+    doc.setFont("helvetica","bold"); doc.text("Property",16,y); doc.setFont("helvetica","normal"); doc.text(doc.splitTextToSize($("addr").value||"",150),40,y); y+=6;
+    doc.setFont("helvetica","bold"); doc.text("Region",16,y); doc.setFont("helvetica","normal"); doc.text(state.region+" (REINZ median "+MARKET.regions[state.region].days+" days to sell, "+MARKET.regions[state.region].asAt+")",40,y); y+=10;
+
+    /* hero box */
+    doc.setFillColor(ink[0],ink[1],ink[2]); doc.roundedRect(16,y,178,26,3,3,"F");
+    doc.setTextColor(216,198,122); doc.setFontSize(8); doc.setFont("helvetica","bold");
+    doc.text(state.mode==="net"?"SALE PRICE YOU NEED":"NET IN YOUR HAND BEFORE THE MORTGAGE",22,y+7);
+    doc.text("CASH AFTER SETTLEMENT",110,y+7); doc.text("TOTAL COST OF SELLING",155,y+7);
+    doc.setTextColor(255,255,255); doc.setFontSize(18); doc.text(state.mode==="net"?fmt(d.price):fmt(d.r.net),22,y+18);
+    doc.setFontSize(13); doc.text(fmt(d.cash),110,y+18); doc.text(fmt(d.totalCost),155,y+18); y+=34;
+
+    function row(a,b,bold,sub){ doc.setFontSize(sub?9:10); doc.setTextColor.apply(doc,sub?grey:ink); doc.setFont("helvetica",bold?"bold":"normal"); doc.text(a,sub?22:16,y); doc.text(b,194,y,{align:"right"}); if(!sub){doc.setDrawColor(236,236,236);doc.setLineWidth(.2);doc.line(16,y+1.8,194,y+1.8);} y+=6; }
+    doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.setTextColor(deep[0],deep[1],deep[2]); doc.text("WHERE THE MONEY GOES",16,y); y+=6;
+    row("Sale price",fmt(d.price)); row("Commission incl. GST ("+fmt(d.r.comm.ex)+" plus GST)","-"+fmt(d.r.comm.incl)); row("Marketing and agency fees","-"+fmt(f.mkt)); row("Legal and other costs","-"+fmt(f.legal));
+    row("Holding costs for "+h.total+" days at "+fmt(h.perDay)+" a day","-"+fmt(d.r.hold));
+    row("Rates",fmt(h.ratesD*h.total),false,true); row("Insurance",fmt(h.insD*h.total),false,true); row("Mortgage repayments",fmt(h.mortD*h.total),false,true); row("Other running costs",fmt(h.otherD*h.total),false,true);
+    row("Net proceeds",fmt(d.r.net),true); row("Less mortgage repaid","-"+fmt(d.mortOff)); row("Cash after settlement",fmt(d.cash),true); y+=4;
+
+    doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.setTextColor(deep[0],deep[1],deep[2]); doc.text("TIMELINE",16,y); y+=6;
+    doc.setFontSize(10); doc.setFont("helvetica","normal"); doc.setTextColor(ink[0],ink[1],ink[2]);
+    doc.text("Listed "+fmtD(d.start)+"  >  sold after "+Math.round(h.days)+" days on "+fmtD(d.sold)+"  >  settles "+h.weeks+" weeks later on "+fmtD(d.settle)+".",16,y); y+=6;
+    doc.text("Every week on the market costs "+fmt(h.perDay*7)+". Sell a week faster and keep it.",16,y); y+=10;
+
+    doc.setFontSize(11); doc.setFont("helvetica","bold"); doc.setTextColor(deep[0],deep[1],deep[2]); doc.text("THE ASSUMPTIONS",16,y); y+=6;
+    doc.setFontSize(9); doc.setFont("helvetica","normal"); doc.setTextColor(ink[0],ink[1],ink[2]);
+    var commTxt = state.comm==="flat" ? num("commRate")+"% of the sale price"+(num("commAdmin")?" plus "+fmt(num("commAdmin"))+" admin":"") : num("t1rate")+"% on the first "+fmt(num("t1upto"))+", "+num("t2rate")+"% on the balance, plus "+fmt(num("tAdmin"))+" admin";
+    [ "Commission: "+commTxt+", plus GST at "+num("gst")+"%.",
+      "Rates "+fmt(num("rates"))+" "+$("ratesPer").options[$("ratesPer").selectedIndex].text+", insurance "+fmt(num("ins"))+" "+$("insPer").options[$("insPer").selectedIndex].text+", other running costs "+fmt(num("otherDaily"))+" "+$("otherPer").options[$("otherPer").selectedIndex].text+".",
+      "Mortgage "+fmt(num("mort"))+" at "+num("rate")+"% over "+num("term")+" years, "+($("mortType").value==="io"?"interest only":"principal and interest")+": "+fmt(h.monthly)+" a month.",
+      "Market days to sell: REINZ regional median, "+MARKET.source+"."
+    ].forEach(function(t){ doc.text(doc.splitTextToSize(t,178),16,y); y+=5; });
+
+    doc.setFontSize(7.5); doc.setTextColor(grey[0],grey[1],grey[2]);
+    doc.text(doc.splitTextToSize("Indicative only and not advice. Figures depend on the actual agency agreement, the sale and the timing. Newton Financial Solutions Limited trading as Agile Strategy, FA FSP496026, FAP FSP1004382. www.agilestrategy.co.nz, paul.newton@agilestrategy.co.nz, 021 888 975.",178),16,282);
+    var name=("Selling costs - "+($("client").value||"client")+" - "+fmtD(new Date())).replace(/[\\/:*?"<>|]/g,"")+".pdf";
+    doc.save(name); toast("PDF downloaded");
+  });
+};
+
+/* ---------- boot ---------- */
+if(!$("date").value){ var t=new Date(); $("date").value=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); }
+var had=load();
+if(had){ setMode(state.mode); setComm(state.comm); }
+setRegion(state.region,false);
+})();
+</script>
+</body>
+</html>
